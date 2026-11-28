@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fAXNjnD0BaNCQ/TZK976UdzX5BADi+iIFuJdJwoog1k='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://oitptywgcmpwqhintsvj.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BpBwDG/JKq77OVhBLrTPXziWV1PbZmW8C+/62tnYmjY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://oitptywgcmpwqhintsvj.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -29,6 +29,8 @@ input,select{font:inherit;color:inherit;background:var(--surface);border:1px sol
 input:focus,select:focus{outline:2px solid var(--mark);outline-offset:1px}
 input.bad{border-color:var(--danger)}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;line-height:1.45}
+.chk.art{padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.chk.art:has(input:checked){border-color:var(--mark)}
 .chk input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--mark)}
 .hint{color:var(--muted);font-size:14px;margin:4px 0 0}
 .hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
@@ -51,6 +53,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:20px 0}
 <template id="tpl">
 <form id="frm" novalidate>
   <p id="hinweis" class="card" hidden></p>
+  <div class="card">
+    <h2>Worum geht es?</h2>
+    <label class="chk art"><input type="radio" name="art" value="neu" checked><span><b>Neues Kind anmelden</b><br><span class="hint">Das Kind spielt noch nicht im Verein.</span></span></label>
+    <label class="chk art"><input type="radio" name="art" value="abgleich"><span><b>Daten aktualisieren</b><br><span class="hint">Das Kind spielt schon im Verein – z. B. beim jährlichen Datenabgleich. Bitte alle Angaben vollständig eintragen, auch wenn sich nichts geändert hat.</span></span></label>
+  </div>
   <div class="card">
     <h2>Kind</h2>
     <div class="grid">
@@ -103,7 +110,11 @@ rpc('anmeldung_info',{p_code:code}).then(function(i){
  if(/^https:\/\//.test(i.dsUrl||'')){var a=document.createElement('a');a.href=i.dsUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Datenschutzerklärung lesen';$('dsLink').appendChild(a)}
  $('frm').addEventListener('submit',send);
  $('frm').addEventListener('input',function(e){e.target.classList.remove('bad')});
+ var artUpd=function(){var ab=artOf()==='abgleich';$('titel').textContent=ab?'Daten aktualisieren'+(i.ak?' '+i.ak:''):tit;$('send').textContent=ab?'Daten absenden':'Anmeldung absenden'};
+ if(new URLSearchParams(location.search).get('art')==='abgleich')$('frm').querySelector('input[name=art][value=abgleich]').checked=true;
+ $('frm').addEventListener('change',function(e){if(e.target.name==='art')artUpd()});artUpd();
 }).catch(function(){fail('Die Anmeldeseite ist gerade nicht erreichbar. Bitte später noch einmal versuchen.')});
+function artOf(){var f=$('frm');return f&&f.elements.art&&f.elements.art.value==='abgleich'?'abgleich':'neu'}
 function telFix(v){var t=v.replace(/[\s\/().-]/g,'');if(/^00/.test(t))t='+'+t.slice(2);return /^\+[1-9][0-9]{6,16}$/.test(t)?t:null}
 function send(e){
  e.preventDefault();var f=e.target,el=f.elements,err=$('err');err.textContent='';
@@ -117,12 +128,12 @@ function send(e){
  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v('eltern_email')))return bad('eltern_email','Bitte eine gültige E-Mail-Adresse angeben.');
  if(!el.ds.checked){err.textContent='Bitte der Speicherung der Daten zustimmen (Pflicht).';el.ds.focus();return false}
  var d={};['vorname','nachname','geburtsdatum','geschlecht','adresse','plz','ort','staatsangehoerigkeit','eltern_name','eltern_email','website'].forEach(function(n){d[n]=v(n)});
- d.eltern_telefon=tel;d.ds=String(el.ds.checked);d.foto=String(el.foto.checked);d.whatsapp=String(el.whatsapp.checked);
+ d.art=artOf();d.eltern_telefon=tel;d.ds=String(el.ds.checked);d.foto=String(el.foto.checked);d.whatsapp=String(el.whatsapp.checked);
  $('send').disabled=true;$('send').textContent='Wird gesendet …';
  rpc('anmeldung_senden',{p_code:code,p_data:d}).then(function(){
   box('<div class="card done"><h2>Danke!</h2><p></p><p class="hint">Du kannst diese Seite jetzt schließen. Für ein weiteres Kind die Seite neu laden.</p></div>');
-  $('box').querySelector('p').textContent='Die Anmeldung von '+d.vorname+' '+d.nachname+' ist beim Verein eingegangen. Wir melden uns bei dir.';window.scrollTo(0,0);
- }).catch(function(x){err.textContent=x.message;$('send').disabled=false;$('send').textContent='Anmeldung absenden'});
+  $('box').querySelector('p').textContent=d.art==='abgleich'?'Die Daten von '+d.vorname+' '+d.nachname+' sind beim Verein eingegangen und werden nach Prüfung übernommen.':'Die Anmeldung von '+d.vorname+' '+d.nachname+' ist beim Verein eingegangen. Wir melden uns bei dir.';window.scrollTo(0,0);
+ }).catch(function(x){err.textContent=x.message;$('send').disabled=false;$('send').textContent=artOf()==='abgleich'?'Daten absenden':'Anmeldung absenden'});
  return false;
 }
 })();
