@@ -2,7 +2,7 @@
 <html lang="de" data-ht-loader>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6a2lhOWsebTM0REkaUeVSIwVvPgkrTl8NpeR/FxM3uw=' 'sha256-BUKnGEAMVSB0WwIZr8BPBuljg1/OPd+67lsRRA9ePjM=' 'sha256-4drRq6PlT4enBLF4wUr5fiMc/gpU7zwE015HlLy3d40='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://oitptywgcmpwqhintsvj.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UVjVHIqvKDCxVmYZAdqTM8mvHlSdiM4vyZumZRSTmMU=' 'sha256-BUKnGEAMVSB0WwIZr8BPBuljg1/OPd+67lsRRA9ePjM=' 'sha256-+oiVdGCXAZRiO3DLNaOjo7T7e5jeQFf9KWvCmnWEYvk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://oitptywgcmpwqhintsvj.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111111">
@@ -47,7 +47,7 @@ footer{margin-top:18px;color:var(--muted);font-size:12px}
 <script>(function(){
 'use strict';
 if(window.top!==window.self){document.body.textContent='Der Organizer darf nicht in andere Seiten eingebettet werden. Bitte direkt öffnen.';return}
-var SB={url:'https://oitptywgcmpwqhintsvj.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9pdHB0eXdnY21wd3FoaW50c3ZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwMjIwMzQsImV4cCI6MjEwODU5ODAzNH0.h1rHU6JxuSikXMjNGbWbfasIQcTGbVioI_WqgagQ7Fk'},APP='44afe76fff56c54eb46b816611ab4818679bfd83b5046fb4bd922ef9e7ee5bb0',SKEY='ht-sb-session',KKEY='ht-sb-keep';
+var SB={url:'https://oitptywgcmpwqhintsvj.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9pdHB0eXdnY21wd3FoaW50c3ZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwMjIwMzQsImV4cCI6MjEwODU5ODAzNH0.h1rHU6JxuSikXMjNGbWbfasIQcTGbVioI_WqgagQ7Fk'},APP='ce7855df5d2e30eefe65668fc56a9027c10ee2e62884f70f33840c87b398d520',SKEY='ht-sb-session',KKEY='ht-sb-keep';
 window.__htLoader=true;window.__htAppId=APP;
 var $=function(id){return document.getElementById(id)};
 function say(t,info){var m=$('msg');m.textContent=t||'';m.className=info?'info':''}
@@ -70,7 +70,7 @@ async function auth(path,body){
 async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.prototype.map.call(new Uint8Array(b),function(x){return x.toString(16).padStart(2,'0')}).join('')}
 async function start(s,keep){
  say('App wird geladen …',true);busy(true);
- if(!s.exp||s.exp-Date.now()<60000){s=mk(await auth('token?grant_type=refresh_token',{refresh_token:s.refresh_token}),s);storeSess(s,keep)}
+ if(!s.exp||s.exp-Date.now()<60000){var rj;try{rj=await auth('token?grant_type=refresh_token',{refresh_token:s.refresh_token})}catch(x){if(x.status&&x.status<500)throw err('Deine gespeicherte Anmeldung ist nicht mehr gültig (z. B. nach einer Passwortänderung oder Abmeldung auf einem anderen Gerät). Bitte melde dich neu an.',401);throw err('Der Anmeldedienst ist gerade nicht erreichbar. Bitte später noch einmal versuchen.',503)}s=mk(rj,s);storeSess(s,keep)}
  var r=await fetch(SB.url+'/rest/v1/app_code?select=html&id=eq.'+APP,{headers:{apikey:SB.key,Authorization:'Bearer '+s.access_token,Accept:'application/json'}});
  if(r.status===401||r.status===403)throw err('Sitzung abgelaufen, bitte neu anmelden.',401);
  if(!r.ok)throw err('Die App konnte nicht geladen werden (Fehler '+r.status+').',r.status);
