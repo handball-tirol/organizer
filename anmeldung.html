@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BpBwDG/JKq77OVhBLrTPXziWV1PbZmW8C+/62tnYmjY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://oitptywgcmpwqhintsvj.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nm9IcRiJpz/C+INPQc82/KFNDIM2fxMIu02MJIGd8y0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://oitptywgcmpwqhintsvj.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -12,6 +12,7 @@
 :root{--bg:#f4f4f4;--surface:#fff;--ink:#141414;--muted:#5f6670;--line:#d6d6d6;--mark:#c8102e;--mark-ink:#fff;--danger:#a60f26;--ok:#16632f}
 @media (prefers-color-scheme:dark){:root{--bg:#121212;--surface:#1c1c1c;--ink:#f2f2f2;--muted:#a8adb4;--line:#3a3a3a;--mark:#d6203c;--danger:#ff8a8a;--ok:#7ad69a}}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
 main{max-width:680px;margin:0 auto}
 header{display:flex;gap:14px;align-items:center;margin:8px 0 18px}
@@ -55,11 +56,11 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:20px 0}
   <p id="hinweis" class="card" hidden></p>
   <div class="card">
     <h2>Worum geht es?</h2>
-    <label class="chk art"><input type="radio" name="art" value="neu" checked><span><b>Neues Kind anmelden</b><br><span class="hint">Das Kind spielt noch nicht im Verein.</span></span></label>
-    <label class="chk art"><input type="radio" name="art" value="abgleich"><span><b>Daten aktualisieren</b><br><span class="hint">Das Kind spielt schon im Verein – z. B. beim jährlichen Datenabgleich. Bitte alle Angaben vollständig eintragen, auch wenn sich nichts geändert hat.</span></span></label>
+    <label class="chk art"><input type="radio" name="art" value="neu" checked><span><b id="aNeu">Neues Kind anmelden</b><br><span class="hint" id="aNeuH">Das Kind spielt noch nicht im Verein.</span></span></label>
+    <label class="chk art"><input type="radio" name="art" value="abgleich"><span><b>Daten aktualisieren</b><br><span class="hint"><span id="aAbH">Das Kind spielt</span> schon im Verein – z. B. beim jährlichen Datenabgleich. Bitte alle Angaben vollständig eintragen, auch wenn sich nichts geändert hat.</span></span></label>
   </div>
   <div class="card">
-    <h2>Kind</h2>
+    <h2 id="hKind">Kind</h2>
     <div class="grid">
       <label class="f"><span>Vorname <b>*</b></span><input name="vorname" maxlength="60" autocomplete="off" required></label>
       <label class="f"><span>Nachname <b>*</b></span><input name="nachname" maxlength="60" autocomplete="off" required></label>
@@ -69,9 +70,12 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:20px 0}
       <label class="f"><span>Postleitzahl</span><input name="plz" maxlength="10" inputmode="numeric" autocomplete="postal-code"></label>
       <label class="f"><span>Ort</span><input name="ort" maxlength="80" autocomplete="address-level2"></label>
       <label class="f full"><span>Staatsangehörigkeit</span><input name="staatsangehoerigkeit" maxlength="60" placeholder="z. B. Österreich"></label>
+      <label class="f erw" hidden><span>Telefon (mit Ländervorwahl) <b>*</b></span><input name="telefon" type="tel" maxlength="30" autocomplete="tel" placeholder="+43 660 1234567"></label>
+      <label class="f erw" hidden><span>E-Mail <b>*</b></span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
     </div>
+    <p class="hint erw" hidden>Anmeldung für Erwachsene: Es braucht keine Angaben zu Erziehungsberechtigten.</p>
   </div>
-  <div class="card">
+  <div class="card" id="cEltern">
     <h2>Erziehungsberechtigte/r</h2>
     <div class="grid">
       <label class="f full"><span>Vor- und Nachname <b>*</b></span><input name="eltern_name" maxlength="120" autocomplete="name" required></label>
@@ -81,8 +85,8 @@ footer{color:var(--muted);font-size:13px;text-align:center;margin:20px 0}
   </div>
   <div class="card">
     <h2>Einwilligungen</h2>
-    <label class="chk"><input type="checkbox" name="ds" required><span>Ich bin erziehungsberechtigt und stimme zu, dass der Verein die angegebenen Daten zur Mitglieder- und Spielerverwaltung speichert und verarbeitet. <b>*</b> <span id="dsLink"></span></span></label>
-    <label class="chk"><input type="checkbox" name="foto"><span>Ich bin einverstanden, dass vom Verein Fotos meines Kindes (z. B. Passfoto für den Spielerpass) aufgenommen und gespeichert werden.</span></label>
+    <label class="chk"><input type="checkbox" name="ds" required><span><span id="dsTxt">Ich bin erziehungsberechtigt und stimme zu,</span> dass der Verein die angegebenen Daten zur Mitglieder- und Spielerverwaltung speichert und verarbeitet. <b>*</b> <span id="dsLink"></span></span></label>
+    <label class="chk"><input type="checkbox" name="foto"><span id="fotoTxt">Ich bin einverstanden, dass vom Verein Fotos meines Kindes (z. B. Passfoto für den Spielerpass) aufgenommen und gespeichert werden.</span></label>
     <label class="chk"><input type="checkbox" name="whatsapp"><span>Bitte nehmt mich mit meiner Telefonnummer in die WhatsApp-Gruppe der Mannschaft auf.</span></label>
     <p class="hint">Die Einwilligungen können jederzeit beim Verein widerrufen werden. Felder mit <b>*</b> sind Pflicht.</p>
   </div>
@@ -102,6 +106,7 @@ function fail(msg){box('<div class="card"><h2>Anmeldung nicht möglich</h2><p></
 if(!/^[A-Za-z0-9_-]{16,64}$/.test(code)){fail('Dieser Anmeldelink ist unvollständig. Bitte den QR-Code noch einmal scannen oder den Link vom Verein verwenden.');return}
 rpc('anmeldung_info',{p_code:code}).then(function(i){
  if(!i||!i.ok){fail('Dieser Anmeldelink ist ungültig oder abgelaufen. Bitte wende dich an den Verein.');return}
+ LINK_ERW=i.erwachsen===true||i.erwachsen===false?i.erwachsen:null;
  var ver=String(i.verein||''),tit=String(i.titel||'')||('Anmeldung'+(i.ak?' '+i.ak:''));
  $('verein').textContent=ver||'Anmeldung';$('titel').textContent=tit;document.title=tit+(ver?' – '+ver:'');
  if(/^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+\/=]+$/.test(i.logo||''))$('logo').src=i.logo;
@@ -112,26 +117,42 @@ rpc('anmeldung_info',{p_code:code}).then(function(i){
  $('frm').addEventListener('input',function(e){e.target.classList.remove('bad')});
  var artUpd=function(){var ab=artOf()==='abgleich';$('titel').textContent=ab?'Daten aktualisieren'+(i.ak?' '+i.ak:''):tit;$('send').textContent=ab?'Daten absenden':'Anmeldung absenden'};
  if(new URLSearchParams(location.search).get('art')==='abgleich')$('frm').querySelector('input[name=art][value=abgleich]').checked=true;
- $('frm').addEventListener('change',function(e){if(e.target.name==='art')artUpd()});artUpd();
+ $('frm').addEventListener('change',function(e){if(e.target.name==='art')artUpd();if(e.target.name==='geburtsdatum')erwUpd()});
+ $('frm').elements.geburtsdatum.addEventListener('input',erwUpd);artUpd();erwUpd();
 }).catch(function(){fail('Die Anmeldeseite ist gerade nicht erreichbar. Bitte später noch einmal versuchen.')});
+/* Volljährig (18 Jahre oder älter am heutigen Tag): keine Erziehungsberechtigten, dafür eigene Telefonnummer und E-Mail */
+/* Erwachsene: laut Altersklasse des Links (in der App als „Erwachsene“ markiert); nur bei Links ohne Altersklasse laut Geburtsdatum */
+var LINK_ERW=null;
+function istErw(gd){return LINK_ERW===null?erwachsen(gd):LINK_ERW}
+function erwachsen(gd){if(!/^\d{4}-\d\d-\d\d$/.test(gd||''))return false;var t=new Date(),y=t.getFullYear()-(+gd.slice(0,4)),md=('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);if(md<gd.slice(5))y--;return y>=18}
+function erwUpd(){var f=$('frm');if(!f)return;var e=istErw(f.elements.geburtsdatum.value);
+ Array.prototype.forEach.call(f.querySelectorAll('.erw'),function(x){x.hidden=!e});$('cEltern').hidden=e;
+ $('hKind').textContent=e?'Spieler/in':'Kind';
+ $('aNeu').textContent=e?'Neu anmelden':'Neues Kind anmelden';$('aNeuH').textContent=e?'Ich spiele noch nicht im Verein.':'Das Kind spielt noch nicht im Verein.';$('aAbH').textContent=e?'Ich spiele':'Das Kind spielt';
+ $('dsTxt').textContent=e?'Ich stimme zu,':'Ich bin erziehungsberechtigt und stimme zu,';
+ $('fotoTxt').textContent=e?'Ich bin einverstanden, dass vom Verein Fotos von mir (z. B. Passfoto für den Spielerpass) aufgenommen und gespeichert werden.':'Ich bin einverstanden, dass vom Verein Fotos meines Kindes (z. B. Passfoto für den Spielerpass) aufgenommen und gespeichert werden.'}
 function artOf(){var f=$('frm');return f&&f.elements.art&&f.elements.art.value==='abgleich'?'abgleich':'neu'}
 function telFix(v){var t=v.replace(/[\s\/().-]/g,'');if(/^00/.test(t))t='+'+t.slice(2);return /^\+[1-9][0-9]{6,16}$/.test(t)?t:null}
 function send(e){
  e.preventDefault();var f=e.target,el=f.elements,err=$('err');err.textContent='';
  var bad=function(n,m){el[n].classList.add('bad');el[n].focus();err.textContent=m;return false};
  var v=function(n){return el[n].value.trim()};
- if(!v('vorname'))return bad('vorname','Bitte den Vornamen des Kindes angeben.');
- if(!v('nachname'))return bad('nachname','Bitte den Nachnamen des Kindes angeben.');
+ if(!v('vorname'))return bad('vorname','Bitte den Vornamen angeben.');
+ if(!v('nachname'))return bad('nachname','Bitte den Nachnamen angeben.');
  var gd=v('geburtsdatum');if(!/^\d{4}-\d\d-\d\d$/.test(gd)||gd>new Date().toISOString().slice(0,10)||gd<'1950-01-01')return bad('geburtsdatum','Bitte ein gültiges Geburtsdatum angeben.');
- if(!v('eltern_name'))return bad('eltern_name','Bitte den Namen eines Erziehungsberechtigten angeben.');
- var tel=telFix(v('eltern_telefon'));if(!tel)return bad('eltern_telefon','Bitte die Telefonnummer mit Ländervorwahl angeben, z. B. +43 660 1234567.');
- if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v('eltern_email')))return bad('eltern_email','Bitte eine gültige E-Mail-Adresse angeben.');
+ var erw=istErw(gd),tel;
+ if(erw){tel=telFix(v('telefon'));if(!tel)return bad('telefon','Bitte die Telefonnummer mit Ländervorwahl angeben, z. B. +43 660 1234567.');
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v('email')))return bad('email','Bitte eine gültige E-Mail-Adresse angeben.')}
+ else{if(!v('eltern_name'))return bad('eltern_name','Bitte den Namen eines Erziehungsberechtigten angeben.');
+ tel=telFix(v('eltern_telefon'));if(!tel)return bad('eltern_telefon','Bitte die Telefonnummer mit Ländervorwahl angeben, z. B. +43 660 1234567.');
+ if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v('eltern_email')))return bad('eltern_email','Bitte eine gültige E-Mail-Adresse angeben.')}
  if(!el.ds.checked){err.textContent='Bitte der Speicherung der Daten zustimmen (Pflicht).';el.ds.focus();return false}
- var d={};['vorname','nachname','geburtsdatum','geschlecht','adresse','plz','ort','staatsangehoerigkeit','eltern_name','eltern_email','website'].forEach(function(n){d[n]=v(n)});
- d.art=artOf();d.eltern_telefon=tel;d.ds=String(el.ds.checked);d.foto=String(el.foto.checked);d.whatsapp=String(el.whatsapp.checked);
+ var d={};['vorname','nachname','geburtsdatum','geschlecht','adresse','plz','ort','staatsangehoerigkeit','website'].forEach(function(n){d[n]=v(n)});
+ if(erw){d.telefon=tel;d.email=v('email')}else{d.eltern_name=v('eltern_name');d.eltern_email=v('eltern_email');d.eltern_telefon=tel}
+ d.art=artOf();d.ds=String(el.ds.checked);d.foto=String(el.foto.checked);d.whatsapp=String(el.whatsapp.checked);
  $('send').disabled=true;$('send').textContent='Wird gesendet …';
  rpc('anmeldung_senden',{p_code:code,p_data:d}).then(function(){
-  box('<div class="card done"><h2>Danke!</h2><p></p><p class="hint">Du kannst diese Seite jetzt schließen. Für ein weiteres Kind die Seite neu laden.</p></div>');
+  box('<div class="card done"><h2>Danke!</h2><p></p><p class="hint">Du kannst diese Seite jetzt schließen. Für eine weitere Anmeldung die Seite neu laden.</p></div>');
   $('box').querySelector('p').textContent=d.art==='abgleich'?'Die Daten von '+d.vorname+' '+d.nachname+' sind beim Verein eingegangen und werden nach Prüfung übernommen.':'Die Anmeldung von '+d.vorname+' '+d.nachname+' ist beim Verein eingegangen. Wir melden uns bei dir.';window.scrollTo(0,0);
  }).catch(function(x){err.textContent=x.message;$('send').disabled=false;$('send').textContent=artOf()==='abgleich'?'Daten absenden':'Anmeldung absenden'});
  return false;
