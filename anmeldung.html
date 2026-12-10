@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nm9IcRiJpz/C+INPQc82/KFNDIM2fxMIu02MJIGd8y0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://oitptywgcmpwqhintsvj.supabase.co; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UnBaRDAkgNIiXzhD0kHnZ+EB3WfG0XXk/ijb3GjJdRQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://oitptywgcmpwqhintsvj.supabase.co; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -125,12 +125,15 @@ rpc('anmeldung_info',{p_code:code}).then(function(i){
 var LINK_ERW=null;
 function istErw(gd){return LINK_ERW===null?erwachsen(gd):LINK_ERW}
 function erwachsen(gd){if(!/^\d{4}-\d\d-\d\d$/.test(gd||''))return false;var t=new Date(),y=t.getFullYear()-(+gd.slice(0,4)),md=('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);if(md<gd.slice(5))y--;return y>=18}
-function erwUpd(){var f=$('frm');if(!f)return;var e=istErw(f.elements.geburtsdatum.value);
+function erwUpd(){var f=$('frm');if(!f)return;var e=istErw(f.elements.geburtsdatum.value),k=!e&&LINK_ERW===false;
+ /* Drei Fassungen: volljährig = Ich-Form; Link "Eltern: immer" = Kind; sonst (unter 18 bei "Eltern: unter 18" oder Link ohne Altersklasse) neutral */
  Array.prototype.forEach.call(f.querySelectorAll('.erw'),function(x){x.hidden=!e});$('cEltern').hidden=e;
- $('hKind').textContent=e?'Spieler/in':'Kind';
- $('aNeu').textContent=e?'Neu anmelden':'Neues Kind anmelden';$('aNeuH').textContent=e?'Ich spiele noch nicht im Verein.':'Das Kind spielt noch nicht im Verein.';$('aAbH').textContent=e?'Ich spiele':'Das Kind spielt';
+ $('hKind').textContent=k?'Kind':'Spieler/in';
+ $('aNeu').textContent=k?'Neues Kind anmelden':'Neu anmelden';
+ $('aNeuH').textContent=e?'Ich spiele noch nicht im Verein.':k?'Das Kind spielt noch nicht im Verein.':'Spielt noch nicht im Verein.';
+ $('aAbH').textContent=e?'Ich spiele':k?'Das Kind spielt':'Spielt';
  $('dsTxt').textContent=e?'Ich stimme zu,':'Ich bin erziehungsberechtigt und stimme zu,';
- $('fotoTxt').textContent=e?'Ich bin einverstanden, dass vom Verein Fotos von mir (z. B. Passfoto für den Spielerpass) aufgenommen und gespeichert werden.':'Ich bin einverstanden, dass vom Verein Fotos meines Kindes (z. B. Passfoto für den Spielerpass) aufgenommen und gespeichert werden.'}
+ $('fotoTxt').textContent=e?'Ich bin einverstanden, dass vom Verein Fotos von mir (z. B. Passfoto für den Spielerpass) aufgenommen und gespeichert werden.':k?'Ich bin einverstanden, dass vom Verein Fotos meines Kindes (z. B. Passfoto für den Spielerpass) aufgenommen und gespeichert werden.':'Ich bin einverstanden, dass vom Verein Fotos des Spielers bzw. der Spielerin (z. B. Passfoto für den Spielerpass) aufgenommen und gespeichert werden.'}
 function artOf(){var f=$('frm');return f&&f.elements.art&&f.elements.art.value==='abgleich'?'abgleich':'neu'}
 function telFix(v){var t=v.replace(/[\s\/().-]/g,'');if(/^00/.test(t))t='+'+t.slice(2);return /^\+[1-9][0-9]{6,16}$/.test(t)?t:null}
 function send(e){
